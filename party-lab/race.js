@@ -1,3 +1,4 @@
+import {impulse,lift,carry,conveyor,pendulum} from './obstacles.js'
 import {zones,center,level,index,gates,hurdles,swings,bridges,trampolines,shuttle,angle,orb,finish} from './racePlan.js'
 import {build} from './raceArt.js'
 const {abs,hypot,cos,sin,min,max}=Math
@@ -29,20 +30,15 @@ export function create({scene,qs,notify=()=>{}}){
  }else{
  p.z=g-.65;p.vz=-11;p.vx=0;p.vy=4;p.hurt=.47;p.fly=0;p.air=true;p.errors++;notify('試試「'+word+'」',2)
  }}
- function hit(vx,vz){
- if(p.guard>0)return
- Object.assign(p,{vx,vz,vy:5,air:true,guard:1.55,hurt:.37,fly:0})
- }
- for(let b of hurdles)if(abs(z-b)<.68&&y<.84&&prev.z<b&&p.guard<=0)hit(0,-7)
+ for(let b of hurdles)if(abs(z-b)<.68&&y<.84&&prev.z<b&&p.guard<=0)impulse(p,0,-7)
  for(let b of swings)if(abs(z-b)<2.2){
- let a=angle(b,t),dy=9-7.65*cos(a)
- if(hypot(p.x-center(b)-7.65*sin(a),z-b,max(0,dy-y-1.45))<2.05)hit(13*cos(t*1.8+b),-5)
+ pendulum(p,b,p.x-center(b),y,t,angle(b,t))
  }
- if(z>568&&z<628)for(let i=0;i<4;i++){let a=orb(i,t);if(hypot(a.x-p.x,a.z-z)<2.2&&y<3.5)hit(a.x<p.x?8:-8,-9)}
+ if(z>568&&z<628)for(let i=0;i<4;i++){let a=orb(i,t);if(hypot(a.x-p.x,a.z-z)<2.2&&y<3.5)impulse(p,a.x<p.x?8:-8,-9)}
  if(!p.air){
- if(z>232&&z<298||z>348&&z<410&&p.x>2){let lane=z>348?5.5:4.2*sin(z*.11);p.z+=h*(abs(x-lane)<2?3:-1.8)}
- for(let b of bridges)if(abs(z-b)<6)p.x+=shuttle(b,t)-shuttle(b,t-h)
- if(trampolines.some(b=>z>b-1&&z<b+3)){p.vy=16;p.air=true;p.lock=1.22}
+ if(z>232&&z<298||z>348&&z<410&&p.x>2){let lane=z>348?5.5:4.2*sin(z*.11);conveyor(p,h,x-lane)}
+ for(let b of bridges)if(abs(z-b)<6)carry(p,shuttle,b,t,h)
+ if(trampolines.some(b=>z>b-1&&z<b+3)){lift(p,16,1.22)}
  }
  if(p.lock>0){p.lock-=h;p.z+=max(0,11-p.vz)*h}
  if(z>=finish&&p.n===7){p.done=t;p.heading=0}

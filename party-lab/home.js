@@ -6,10 +6,10 @@ home.innerHTML=`<style>
 #home *{touch-action:pan-y}#home h1{font-size:8vmin;letter-spacing:.06em}
 #home section{display:flex;gap:2vw;margin:1vh auto}#home article{width:28vw;max-width:24em;border:4px solid white;border-radius:1.4em;overflow:hidden;background:#27185a;box-shadow:0 7px #25165866;cursor:pointer;padding-bottom:1em}
 #home img{width:100%;display:block;margin-bottom:.7em}#home strong{font-size:1.32em}#home small{display:block;color:#aefaff;margin-top:.4em}
-#home a,#home select{font:inherit;color:white;background:#39257b;border-radius:2em;padding:.38em .9em;text-decoration:none;border:0}#home article:hover{transform:translateY(-5px)}
+#home a,#home select{font:inherit;color:white;background:#39257b;border-radius:2em;padding:.38em .9em;text-decoration:none;border:0}#home select{appearance:none;-webkit-appearance:none;height:2.45em;line-height:1.35;padding:.35em 1em}#home article:hover{transform:translateY(-5px)}
 </style><h1>星嶼中文派對</h1>
 <form><button id=teacher type=button>老師建立房間</button>　<input required inputmode=numeric placeholder="六位房間號碼" pattern="[0-9]{6}" maxlength=6><button>加入房間</button></form>
-<div>單人試玩　<select><option value=6>六年級</option><option value=4>四年級</option></select></div>
+<div>單人試玩　<select><option value=6>六年級 ▾</option><option value=4>四年級 ▾</option></select></div>
 <section></section><div><a href="../cloud-hop/">雲朵運動會 · 經典版</a>　<a href="https://j1mwyyzz430.github.io/p6-canyon-rally/trails.html">默書賽車 · 獨立開房</a></div>`
 document.body.insertBefore(home,document.getElementById('turn'))
 home.querySelector('form').onsubmit=e=>{e.preventDefault();location.search='room='+home.querySelector('input').value}

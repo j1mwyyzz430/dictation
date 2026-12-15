@@ -1,3 +1,4 @@
+import {lift} from './obstacles.js'
 import * as T from './three.module.js'
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js'
 const {cos,sin,PI,hypot,abs,min,max}=Math
@@ -153,7 +154,7 @@ export function create({scene,qs,speak=()=>{},notify=()=>{}}){
  for(let i=0;i<6;i++){
  const a=(i+.5)*PI/3
  if(hypot(p.x-10*sin(a),p.z-10*cos(a))<1.52){
- p.air=true;p.jet=t+1.7;p.vy=15;p.boost=.94;p.mult=1.6;p.coyote=0;break}
+ lift(p,15);p.jet=t+1.7;p.boost=.94;p.mult=1.6;break}
  }}
  if(p.index===word.length){
  if(hypot(p.x,p.z)<=3.16&&p.y<2.8){
