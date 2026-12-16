@@ -1,5 +1,11 @@
+const extra=(title,hint,limit,sub)=>({title,hint,limit,sub,count:8,load:()=>import('./festival.js?v=8')})
 export const modes={
- race:{title:'彩虹氣象局',hint:'穿正字門，越過七個氣象區',limit:210,load:()=>import('./race.js')},
- memory:{title:'月夜蓮池',hint:'記住詞語，再聽音站到正確的蓮台',limit:88,load:()=>import('./memory.js')},
- hunt:{title:'飛行郵差',hint:'跟箭頭找字，依序集齊，回郵局交件',limit:120,load:()=>import('./hunt.js')}
+ hunt:{title:'飛行郵差',hint:'跟箭頭取字，集齊後回紅色郵局',limit:120,sub:'依次取字 · 送信',count:4,load:()=>import('./hunt.js?v=8')},
+ race:{title:'彩虹氣象局',hint:'跳過欄架，穿過正字門',limit:210,sub:'七區競速 · 闖正字門',count:7,load:()=>import('./race.js')},
+ memory:{title:'月夜蓮池',hint:'記住詞語，再聽音站到正確的蓮台',limit:88,sub:'聽音記憶 · 蓮台求生',count:8,load:()=>import('./memory.js')},
+ rain:extra('棉花糖雨','左右移動，接住正字糖果',56,'左右移動 · 接正字'),
+ goal:extra('海獅盃','走到球後，把自己的球推入正字球門',88,'控球射門 · 辨正字'),
+ paint:extra('煙花印工房','每行踩一個正字，點亮三朵煙花',80,'自由走位 · 蓋印'),
+ beat:extra('節拍快車','列車到線時，正字站穩，錯字才跳',48,'只需跳躍 · 判錯字'),
+ river:extra('端午渡頭','避開龍舟，到對岸補回缺字',88,'穿越船陣 · 補缺字')
 }

@@ -1,4 +1,4 @@
-import {modes} from './modes.js'
+import {modes} from './modes.js?v=8'
 import {channel} from './room.js'
 import {getQuestions} from './quiz.js'
 const now=()=>Date.now(),root=location.href.split(/[?#]/)[0]
@@ -7,21 +7,22 @@ const blank=()=>({ready:false,done:0,n:0,first:0,score:0,progress:0})
 const rank=(a,b)=>b.total-a.total||b.score-a.score||b.progress-a.progress||(a.done||999)-(b.done||999)
 const randomize=a=>{for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export async function teach(){
- const {host}=await import('./host.js')
+ const {host}=await import('./host.js?v=8')
  let code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),epoch=crypto.randomUUID(),people=new Map,send=()=>{},status='連接中…',phase='warm',order=0,round=0,index=0,start=0,since=0,mode='hunt',plan=[],deck=[],grade=6,format='',ban=new Set()
  const eligible=()=>[...people.values()].filter(p=>!p.out)
  function prep(){
  phase='ready';start=0;round++;mode=plan[index];since=now();deck=getQuestions(grade)
  let i=0;for(let p of people.values()){Object.assign(p,blank());p.slot=p.out?-1:i++}
  }
- const update=host(code,root+'?room='+code,{
+ const update=host(code,root+'?room='+code+'&v=8',{
  start(g,name,f){
  if(phase!=='warm'&&phase!=='end')return
  for(let [k,p] of people)if(now()-p.at>12000)people.delete(k)
  if(!people.size)return alert('等待學生加入')
  for(let p of people.values())Object.assign(p,{out:false,total:0,passed:0,attempts:0})
  grade=g;format=f;index=0
- plan=f==='single'?[name]:f==='random'?randomize(Object.keys(modes)):f==='cup'&&people.size<=4?[name,...randomize(Object.keys(modes).filter(x=>x!==name)).slice(0,1)]:[name,...Object.keys(modes).filter(x=>x!==name)]
+ const rest=randomize(Object.keys(modes).filter(x=>x!==name))
+ plan=f==='single'?[name]:f==='random'?randomize(Object.keys(modes)).slice(0,3):[name,...rest].slice(0,f==='full'?8:f==='cup'&&people.size<=4?2:3)
  prep();tick()},
  warm(){phase='warm';round++;plan=[];for(let p of people.values())Object.assign(p,blank(),{out:false,total:0,passed:0,attempts:0});tick()},
  remove(id){ban.add(id);people.delete(id);tick()},
@@ -47,7 +48,7 @@ export async function teach(){
  update({phase,status,players,label})
  send({type:'host',epoch,order:++order,t,round,mode,phase,start,deck,players,ban:[...ban],label,next:plan[index+1]})
  }
- send=await channel('isles1-'+code,m=>{
+ send=await channel('isles8-'+code,m=>{
  if(m?.type!=='student'||!valid(m)||ban.has(m.id))return
  let p=people.get(m.id)
  if(!p){if(phase!=='warm'||people.size>=30)return
@@ -60,7 +61,7 @@ export async function teach(){
  if(phase==='run'&&now()>=start&&!p.done&&v&&Number.isFinite(v.score)){
  p.n=Math.max(0,Math.min(8,v.n|0));p.first=Math.min(p.n,Math.max(0,v.first|0))
  p.score=Math.max(0,Math.min(1000,v.score|0));p.progress=Math.min(1,Math.max(0,+v.progress||0))
- if(v.done>0&&p.progress>=.999&&p.n==={race:7,memory:8,hunt:4}[mode])p.done=Math.min((now()-start)/1000,v.done)
+ if(v.done>0&&p.progress>=.999&&p.n===modes[mode].count)p.done=Math.min((now()-start)/1000,v.done)
  }
  },s=>status=s)
  setInterval(tick,650);tick()
@@ -73,7 +74,7 @@ export async function enter(code){
  async function join(profile){
  sessionStorage.setItem(key,JSON.stringify(profile))
  document.querySelector('#loading').hidden=false
- const api=(await import('./game.js')).player(profile)
+ const api=(await import('./game.js?v=8')).player(profile)
  let id=profile.id,epoch='',order=0,phase='',round=-1,offset=0,seq=0,lastHost=0,status='',send=()=>{},pending=0,ready=-1,peers=new Map,overlay,revision=0
  function pulse(){send({...profile,type:'student',epoch,round:ready,seq:seq=Math.max(seq+1,now()*10),pos:phase==='run'&&ready===round?api.read():null})}
  async function warm(){
@@ -122,7 +123,7 @@ export async function enter(code){
  api.info('');api.start(()=>(now()+offset-m.start)/1000)
  }else api.info('就緒 · '+m.label)
  }
- send=await channel('isles1-'+code,m=>{accept(m).catch(e=>{console.error(e);phase='';api.info('重新載入中')})},s=>status=s)
+ send=await channel('isles8-'+code,m=>{accept(m).catch(e=>{console.error(e);phase='';api.info('重新載入中')})},s=>status=s)
  pulse();setInterval(()=>{if(phase==='run'&&ready===round)pulse()},120)
  setInterval(()=>{if(phase!=='run'||ready!==round)pulse()
  else try{sessionStorage.setItem(key+'-save',JSON.stringify({stamp:epoch+round,pos:api.save()}))}catch{}

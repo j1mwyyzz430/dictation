@@ -1,3 +1,4 @@
+import {modes} from './modes.js?v=8'
 import qr from './qr.js'
 export function host(code,link,actions){
 document.querySelector('#cloudHost')?.remove()
@@ -31,7 +32,7 @@ input{width:100%;font:inherit;user-select:text;-webkit-user-select:text}
 </style>
 <main><header>☁ 星嶼中文派對 · 教師台<span id=status></span><button id=end>結束房間</button></header>
 <section><article>掃碼加入 · 房間號碼<strong id=code></strong><div id=qr></div><button id=copy>複製加入連結</button><input hidden readonly></article>
-<aside><div class=row><label>首關<select id=map><option value=race>彩虹氣象局</option><option value=memory>月夜蓮池</option><option value=hunt>飛行郵差</option></select></label><label>題庫<select id=grade><option value=6>六年級</option><option value=4>四年級</option></select></label><label>賽制<select id=format><option value=all>全員積分</option><option value=single>指定單關</option><option value=random>隨機三關</option><option value=cup>晉級賽</option></select></label></div>
+<aside><div class=row><label>首關<select id=map>${Object.entries(modes).map(([id,m])=>'<option value="'+id+'">'+m.title+'</option>').join('')}</select></label><label>題庫<select id=grade><option value=6>六年級</option><option value=4>四年級</option></select></label><label>賽制<select id=format><option value=all>積分三關</option><option value=full>全部八關</option><option value=single>指定單關</option><option value=random>隨機三關</option><option value=cup>晉級賽</option></select></label></div>
 <div class=caption><b id=count></b><span id=phase></span></div>
 <small>名次 · 暱稱　／　首次正確數 ÷ 題數　／　狀態</small><div id=list></div><small id=stats></small><footer><button id=warm>返回熱身</button><button id=start>開始比賽</button></footer></aside></section></main>`
 const q=id=>root.getElementById(id)

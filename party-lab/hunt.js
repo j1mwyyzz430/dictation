@@ -102,7 +102,7 @@ function geometry(scene){
  let prev=null
  return (label,active,player)=>{
  const key=label+active
- s.visible=!(player.z-z>1.3&&player.z-z<19)
+ s.visible=hypot(player.x-x,player.z-z)>3.7
  if(key===prev)return;prev=key
  let q=c.getContext('2d');q.clearRect(0,0,256,256)
  for(let [r,color]of [[119,'#432743'],[111,active?'#ffce22':'#faf6ea'],[94,active?'#fff6a3':'#e2faff']]){
@@ -114,16 +114,17 @@ function geometry(scene){
  }
  const stamps=ports.map(q=>sign(q.x,q.h+3,q.z,4.4)),office=sign(0,3,0,4.3)
  let pointer=new T.Group;scene.add(pointer)
- for(let s of [-1,1]){
- let piece=new T.Mesh(new RoundedBoxGeometry(.4,.36,1.4,1,.14),new T.MeshStandardMaterial({color:0x3441d6,emissive:0x240e43}))
- piece.position.x=s*.42;piece.rotation.y=s*.75;pointer.add(piece)}
+ const head=new T.Mesh(new T.ConeGeometry(.75,1.54,4),new T.MeshStandardMaterial({color:0xff2574}))
+ head.rotation.x=-Math.PI/2;pointer.add(head)
+ const tail=new T.Mesh(new RoundedBoxGeometry(.53,.4,1.12,1,.12),new T.MeshStandardMaterial({color:0x3931d6}))
+ tail.position.z=.74;pointer.add(tail)
  const air=new T.InstancedMesh(new T.TorusGeometry(1,.04,4,18),new T.MeshBasicMaterial({color:0xfffbd7,transparent:true,opacity:.7}),18)
  air.frustumCulled=false;scene.add(air);const obj=new T.Object3D()
  return (p,t,list,goal)=>{
- stamps.forEach((draw,i)=>draw(list[i],false,p))
+ stamps.forEach((draw,i)=>draw(list[i],ports[i]===goal,p))
  office('郵局',goal===box,p)
- let a=Math.atan2(goal.x-p.x,goal.z-p.z);pointer.visible=goal===box||dist(goal,p)>9||p.mistake||p.z>goal.z-2
- pointer.position.set(p.x+sin(a)*1.4,p.y+2.15+.1*sin(t*5),-p.z-cos(a)*1.4);pointer.rotation.y=-a
+ let a=Math.atan2(goal.x-p.x,goal.z-p.z);pointer.visible=true
+ pointer.position.set(p.x+sin(a)*2.1,p.y+2.15+.1*sin(t*5),-p.z-cos(a)*2.1);pointer.rotation.y=-a
  for(let j=0;j<18;j++){
  let u=(j/3+t*.73)%1,b=(Math.floor(j/3)+.5)*PI/3
  obj.position.set(10*sin(b),u*3,-10*cos(b));obj.scale.setScalar(1.4-u);obj.rotation.x=PI/2;obj.updateMatrix();air.setMatrixAt(j,obj.matrix)}
@@ -160,7 +161,7 @@ export function create({scene,qs,speak=()=>{},notify=()=>{}}){
  if(hypot(p.x,p.z)<=3.16&&p.y<2.8){
  p.n++;if(!p.mistake)p.first++
  p.index=0;p.mistake=false;p.lock=-1;p.repeat=0
- if(p.n===len){p.done=t;notify('全部送達！')}else notify('成功投遞 '+word)
+ if(p.n===len){p.done=t;notify('全部送達！')}else notify('✓ 已送達「'+word+'」　'+p.n+'/4',2)
  }
  }else{
  if(p.lock>=0&&dist(p,ports[p.lock])>3.36)p.lock=-1
@@ -182,10 +183,10 @@ export function create({scene,qs,speak=()=>{},notify=()=>{}}){
  function hud(p,t){
  const {word}=task(p)
  if(p.done)return '郵件全數送達'
- if(p.index===word.length)return word+'　→　中央紅色郵局'
- return '第'+(p.n+1)+'封 · '+word.slice(0,p.index)+'（'+word[p.index]+'）'+word.slice(p.index+1)+'　找第'+(p.index+1)+'字'
+ if(p.index===word.length)return '已集齊「'+word+'」！回紅色郵局送信'
+ return (p.index?'已拿到「'+word.slice(0,p.index)+'」　':'跟箭頭走　')+'下一個字「'+word[p.index]+'」'
  }
  function pilot(p,t){let q=target(p),x=q.x-p.x,z=q.z-p.z,d=max(1,hypot(x,z))
  return {x:x/d,z:z/d,jump:false,dive:d>11&&!p.cool&&!p.air}}
- return {spawn,ground,step,pilot,hud,camera:()=>({yaw:0,pitch:.55,distance:17}),update(p,t){if(paint)paint(p,t,task(p).list,target(p))}}
+ return {bearing(p){let q=target(p);return ['↑','↗','→','↘','↓','↙','←','↖'][(8+Math.round(Math.atan2(q.x-p.x,q.z-p.z)*4/PI))%8]},bag:p=>({word:task(p).word,index:p.index,n:p.n}),spawn,ground,step,pilot,hud,camera:()=>({yaw:0,pitch:.55,distance:17}),update(p,t){if(paint)paint(p,t,task(p).list,target(p))}}
 }
