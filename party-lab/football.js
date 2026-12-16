@@ -1,8 +1,8 @@
 // The teacher owns the only match ball. Contacts are resolved in 16 ms steps.
 export function referee(deck,players){
  const bodies=new Map()
- let attempted=new Set(),k=-1,x,z,vx,vz,last,lock,goal,msg='',seq=0,clock=0
- function reset(i){attempted.clear();k=i;x=0;z=-1;vx=vz=lock=goal=0;last=null;msg='爭球！'}
+ let scorers=new Map(),k=-1,x,z,vx,vz,last,lock,goal,msg='',seq=0,clock=0
+ function reset(i){if(k!==i)scorers.clear();k=i;x=0;z=-1;vx=vz=lock=goal=0;last=null;msg='爭球！'}
  function update(t){
  const i=Math.min(7,Math.floor(t/11))
  if(i!==k){reset(i);clock=i*11}
@@ -32,14 +32,15 @@ export function referee(deck,players){
  if(Math.abs(x)>8.7){x=Math.sign(x)*8.7;vx*=-.74}
  if(z< -6.6){z=-6.6;vz=Math.abs(vz)*.8}
  if(z>5.65&&last){
- if(!attempted.has(last)){attempted.add(last);last.n++}
- if(Math.abs(x-6*(deck[k].answer-1))<=3&&last.first<=k){
- last.score+=125;last.first++;msg=last.name+' 入球 +125';goal=11-(t-k*11)+1;z=5.7;vx=vz=0
+ last.n++
+ if(Math.abs(x-6*(deck[k].answer-1))<=3){
+ const goals=scorers.get(last)||0,points=[85,40][goals]||0
+ scorers.set(last,goals+1);last.score+=points;last.first++;msg=last.name+' 入球 '+(points?'+'+points:'本題已滿分');goal=1.4;z=5.7;vx=vz=0
  }else{z=5.6;vz=-Math.max(6,Math.abs(vz)*.85);msg='錯門！再搶球'}
  }
  }
  for(let p of players){p.progress=Math.min(1,t/88);if(t>=88)p.done=88}
- return {x,z,k,msg,seq:++seq,scores:players.map(p=>p.score)}
+ return {x,z,k,msg,seq:++seq,goals:players.map(p=>p.first),scores:players.map(p=>p.score)}
  }
  return {update,move(p,b,time){if([b.x,b.z,b.y,b.vx,b.vz].every(v=>Number.isFinite(v)&&Math.abs(v)<35))bodies.set(p,{...b,time})}}
 }

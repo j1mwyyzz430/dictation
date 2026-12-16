@@ -1,6 +1,6 @@
-import {award} from './award.js?v=10'
-import {referee} from './football.js?v=10'
-import {modes} from './modes.js?v=10'
+import {award} from './award.js?v=101'
+import {referee} from './football.js?v=101'
+import {modes} from './modes.js?v=101'
 import {channel} from './room.js'
 import {getQuestions} from './quiz.js'
 const now=()=>Date.now(),root=location.href.split(/[?#]/)[0]
@@ -9,7 +9,7 @@ const blank=()=>({ready:false,done:0,n:0,first:0,score:0,progress:0})
 const rank=(a,b)=>b.total-a.total||b.score-a.score||b.progress-a.progress||(a.done||999)-(b.done||999)
 const randomize=a=>{for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export async function teach(){
- const {host}=await import('./host.js?v=10')
+ const {host}=await import('./host.js?v=101')
  let code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),epoch=crypto.randomUUID(),people=new Map,send=()=>{},status='連接中…',phase='warm',order=0,round=0,index=0,start=0,since=0,mode='hunt',plan=[],deck=[],grade=6,format='',ban=new Set()
  let ref=null
  const eligible=()=>[...people.values()].filter(p=>!p.out)
@@ -79,7 +79,7 @@ export async function enter(code){
  async function join(profile){
  sessionStorage.setItem(key,JSON.stringify(profile))
  document.querySelector('#loading').hidden=false
- const api=(await import('./game.js?v=10')).player(profile)
+ const api=(await import('./game.js?v=101')).player(profile)
  let id=profile.id,epoch='',order=0,phase='',round=-1,offset=0,seq=0,lastHost=0,status='',send=()=>{},pending=0,ready=-1,peers=new Map,overlay,revision=0
  let previousPos='',lastSent=0
  function pulse(){

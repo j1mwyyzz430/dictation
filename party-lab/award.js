@@ -1,6 +1,6 @@
 import * as T from './three.module.js'
 import {makePet} from './pets.js'
-import {modes} from './modes.js?v=10'
+import {modes} from './modes.js?v=101'
 
 // Geometry stays shared with the game. Scores are crisp native text at every DPR.
 export async function award(m,id){

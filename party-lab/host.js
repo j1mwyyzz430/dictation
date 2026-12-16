@@ -1,4 +1,4 @@
-import {modes} from './modes.js?v=10'
+import {modes} from './modes.js?v=101'
 import qr from './qr.js'
 export function host(code,link,actions){
 document.querySelector('#cloudHost')?.remove()

@@ -1,4 +1,4 @@
-const extra=(title,hint,limit,sub)=>({title,hint,limit,sub,count:8,load:()=>import('./festival.js?v=10')})
+const extra=(title,hint,limit,sub)=>({title,hint,limit,sub,count:8,load:()=>import('./festival.js?v=101')})
 export const modes={
  hunt:{title:'飛行郵差',hint:'跟箭頭取字，集齊後回紅色郵局',limit:120,sub:'依次取字 · 送信',count:4,load:()=>import('./hunt.js?v=10')},
  race:{title:'彩虹氣象局',hint:'跳過欄架，穿過正字門',limit:210,sub:'七區競速 · 闖正字門',count:7,load:()=>import('./race.js?v=10')},

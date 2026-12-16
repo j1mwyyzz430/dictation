@@ -1,4 +1,4 @@
-import {modes} from './modes.js?v=10'
+import {modes} from './modes.js?v=101'
 const home=document.createElement('main')
 home.id='home'
 home.innerHTML=`<style>

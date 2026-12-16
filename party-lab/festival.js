@@ -32,7 +32,7 @@ export function create({shared=false,scene,qs,mode,speak=()=>{},notify=()=>{}}){
  if(p.turn!==k){reset(p,k);speak(q.word)}
  if(shared){
  p.x=max(-9,min(9,p.x));p.z=max(-7,min(6,p.z))
- if(ball&&ball.k===k){p.bx+=(ball.x-p.bx)*min(1,h*23);p.bz+=(ball.z-p.bz)*min(1,h*23);p.score=ball.scores[p.i]||0;p.first=p.score/125}
+ if(ball&&ball.k===k){p.bx+=(ball.x-p.bx)*min(1,h*23);p.bz+=(ball.z-p.bz)*min(1,h*23);p.score=ball.scores[p.i]||0;p.first=ball.goals[p.i]||0}
  p.n=k;p.progress=t/88;if(t>=88){p.done=88;p.n=8}return
  }
  p.x=max(-9,min(9,p.x));p.z=max(-7,min(7,p.z))

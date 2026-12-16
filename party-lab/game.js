@@ -3,7 +3,7 @@ import * as T from './three.module.js'
 import {spawn,step,clamp,contact} from './core.js?v=10'
 import {makePet} from './pets.js'
 import {unlock,preload,speak,stopVoice} from './voice.js'
-import {modes} from './modes.js?v=10'
+import {modes} from './modes.js?v=101'
 const $=s=>document.getElementById(s),{PI,sin,cos,min,max,hypot,abs}=Math,params=new URL(location.href).searchParams
 const fields=['x','y','z','vx','vy','vz','heading','air','fly','hurt','n','first','score','progress','done']
 export function player(profile){
@@ -118,9 +118,13 @@ function render(dt,t){
  let v=new T.Vector3(p.x,p.y+2.16,-p.z).project(camera),left=Math.round((1+v.x)*w/2),top=Math.round((1-v.y)*h/2)
  p.label.hidden=v.z>1||v.z< -1||top<0||left<0||left>w
  if(p.label.hidden)continue
- const below=cam.fixed&&p.z>2.6||mode==='memory'&&p.z>0
+ let below=cam.fixed&&(p.z>2.6||top<h*.39)||mode==='memory'&&p.z>0
  if(below)top=Math.round((1-new T.Vector3(p.x,p.y,-p.z).project(camera).y)*h/2)+30
- while(used.some(([a,b])=>abs(left-a)<95&&abs(top-b)<26))top+=below?27:-27
+ const feet=Math.round((1-new T.Vector3(p.x,p.y,-p.z).project(camera).y)*h/2)+30
+ while(used.some(([a,b])=>abs(left-a)<95&&abs(top-b)<26)){
+ if(!below&&cam.fixed&&top-27<h*.39){below=true;top=feet}
+ else top+=below?27:-27
+ }
  used.push([left,top]);p.label.style.left=left+'px';p.label.style.top=top+'px'
  }
  $('topleft').textContent=info||(warm?'自由熱身':Math.ceil(max(0,modes[mode].limit-t))+' 秒　'+Math.round(me.score)+' 分')
