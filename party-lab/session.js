@@ -1,4 +1,6 @@
-import {modes} from './modes.js?v=8'
+import {award} from './award.js?v=10'
+import {referee} from './football.js?v=10'
+import {modes} from './modes.js?v=10'
 import {channel} from './room.js'
 import {getQuestions} from './quiz.js'
 const now=()=>Date.now(),root=location.href.split(/[?#]/)[0]
@@ -7,14 +9,15 @@ const blank=()=>({ready:false,done:0,n:0,first:0,score:0,progress:0})
 const rank=(a,b)=>b.total-a.total||b.score-a.score||b.progress-a.progress||(a.done||999)-(b.done||999)
 const randomize=a=>{for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export async function teach(){
- const {host}=await import('./host.js?v=8')
+ const {host}=await import('./host.js?v=10')
  let code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),epoch=crypto.randomUUID(),people=new Map,send=()=>{},status='連接中…',phase='warm',order=0,round=0,index=0,start=0,since=0,mode='hunt',plan=[],deck=[],grade=6,format='',ban=new Set()
+ let ref=null
  const eligible=()=>[...people.values()].filter(p=>!p.out)
  function prep(){
- phase='ready';start=0;round++;mode=plan[index];since=now();deck=getQuestions(grade)
+ ref=null;phase='ready';start=0;round++;mode=plan[index];since=now();deck=getQuestions(grade)
  let i=0;for(let p of people.values()){Object.assign(p,blank());p.slot=p.out?-1:i++}
  }
- const update=host(code,root+'?room='+code+'&v=8',{
+ const update=host(code,root+'?room='+code+'&v=10',{
  start(g,name,f){
  if(phase!=='warm'&&phase!=='end')return
  for(let [k,p] of people)if(now()-p.at>12000)people.delete(k)
@@ -22,7 +25,7 @@ export async function teach(){
  for(let p of people.values())Object.assign(p,{out:false,total:0,passed:0,attempts:0})
  grade=g;format=f;index=0
  const rest=randomize(Object.keys(modes).filter(x=>x!==name))
- plan=f==='single'?[name]:f==='random'?randomize(Object.keys(modes)).slice(0,3):[name,...rest].slice(0,f==='full'?8:f==='cup'&&people.size<=4?2:3)
+ plan=f==='single'?[name]:f==='random'?randomize(Object.keys(modes)).slice(0,3):[name,...rest].slice(0,f==='full'?10:f==='cup'&&people.size<=4?2:3)
  prep();tick()},
  warm(){phase='warm';round++;plan=[];for(let p of people.values())Object.assign(p,blank(),{out:false,total:0,passed:0,attempts:0});tick()},
  remove(id){ban.add(id);people.delete(id);tick()},
@@ -40,7 +43,7 @@ export async function teach(){
  function tick(){
  const t=now(),a=eligible()
  if(phase==='ready'&&((a.every(p=>p.ready)&&t-since>900)||t-since>20000)){
- if(a.some(p=>p.ready)){phase='run';start=t+4800}else{phase='warm';round++}}
+ if(a.some(p=>p.ready)){phase='run';start=t+9300;if(mode==='goal'&&a.length>1)ref=referee(deck,a)}else{phase='warm';round++}}
  if(phase==='run'&&(t>start+modes[mode].limit*1000+500||a.every(p=>p.done)))results()
  if(phase==='between'&&t-since>6500){index++;prep()}
  const players=[...people.values()].map(({seq,at,...p})=>({...p,online:t-at<12000})).sort((a,b)=>Number(a.out)-Number(b.out)||rank({...a,total:a.total+(['ready','run'].includes(phase)?a.score:0)},{...b,total:b.total+(['ready','run'].includes(phase)?b.score:0)}))
@@ -48,7 +51,7 @@ export async function teach(){
  update({phase,status,players,label})
  send({type:'host',epoch,order:++order,t,round,mode,phase,start,deck,players,ban:[...ban],label,next:plan[index+1]})
  }
- send=await channel('isles8-'+code,m=>{
+ send=await channel('isles10-'+code,m=>{
  if(m?.type!=='student'||!valid(m)||ban.has(m.id))return
  let p=people.get(m.id)
  if(!p){if(phase!=='warm'||people.size>=30)return
@@ -58,31 +61,42 @@ export async function teach(){
  if(m.round!==round||m.epoch!==epoch||p.out)return
  p.ready=true
  let v=m.pos
+ if(ref&&phase==='run'){if(v&&now()>=start)ref.move(p,v,(now()-start)/1000);return}
  if(phase==='run'&&now()>=start&&!p.done&&v&&Number.isFinite(v.score)){
  p.n=Math.max(0,Math.min(8,v.n|0));p.first=Math.min(p.n,Math.max(0,v.first|0))
  p.score=Math.max(0,Math.min(1000,v.score|0));p.progress=Math.min(1,Math.max(0,+v.progress||0))
  if(v.done>0&&p.progress>=.999&&p.n===modes[mode].count)p.done=Math.min((now()-start)/1000,v.done)
  }
  },s=>status=s)
+ setInterval(()=>{if(ref&&phase==='run'&&now()>=start)send({type:'ball',epoch,round,...ref.update((now()-start)/1000)})},100)
  setInterval(tick,650);tick()
 }
 export async function enter(code){
  const {choose}=await import('./entry.js'),{unlock}=await import('./voice.js')
- const key='star-v1-'+code,previous=JSON.parse(sessionStorage.getItem(key)||'null')
+ const key='star-v10-'+code,previous=JSON.parse(sessionStorage.getItem(key)||'null')
  if(valid(previous))return join(previous)
  choose(code,v=>{unlock();join({...v,id:crypto.randomUUID()})})
  async function join(profile){
  sessionStorage.setItem(key,JSON.stringify(profile))
  document.querySelector('#loading').hidden=false
- const api=(await import('./game.js?v=8')).player(profile)
+ const api=(await import('./game.js?v=10')).player(profile)
  let id=profile.id,epoch='',order=0,phase='',round=-1,offset=0,seq=0,lastHost=0,status='',send=()=>{},pending=0,ready=-1,peers=new Map,overlay,revision=0
- function pulse(){send({...profile,type:'student',epoch,round:ready,seq:seq=Math.max(seq+1,now()*10),pos:phase==='run'&&ready===round?api.read():null})}
+ let previousPos='',lastSent=0
+ function pulse(){
+ const pos=phase==='run'&&ready===round?api.read():null
+ if(pos){
+ const key=[pos.x,pos.y,pos.z,pos.fly,pos.n,pos.score,pos.done].join(',')
+ if(previousPos===key&&now()-lastSent<400)return
+ previousPos=key;lastSent=now()
+ }
+ send({...profile,type:'student',epoch,round:ready,seq:seq=Math.max(seq+1,now()*10),pos})}
  async function warm(){
  const ok=await api.load('hunt',getQuestions(4),[profile],true)
  if(ok)api.start()
  }
  warm()
  async function accept(m){
+ if(m?.type==='ball'){if(m.epoch===epoch&&m.round===round&&phase==='run'&&ready===round)api.ball(m);return}
  if(m?.type==='student'&&m.id!==id&&phase==='run'&&m.epoch===epoch&&m.round===round&&m.pos&&peers.has(m.id)){
  if(peers.get(m.id)<m.seq){peers.set(m.id,m.seq);api.move(m.id,m.pos)}return}
  if(m?.type!=='host'||!Array.isArray(m.players)||epoch&&m.epoch!==epoch||m.order<=order)return
@@ -123,8 +137,8 @@ export async function enter(code){
  api.info('');api.start(()=>(now()+offset-m.start)/1000)
  }else api.info('就緒 · '+m.label)
  }
- send=await channel('isles8-'+code,m=>{accept(m).catch(e=>{console.error(e);phase='';api.info('重新載入中')})},s=>status=s)
- pulse();setInterval(()=>{if(phase==='run'&&ready===round)pulse()},120)
+ send=await channel('isles10-'+code,m=>{accept(m).catch(e=>{console.error(e);phase='';api.info('重新載入中')})},s=>status=s)
+ pulse();setInterval(()=>{if(phase==='run'&&ready===round)pulse()},110)
  setInterval(()=>{if(phase!=='run'||ready!==round)pulse()
  else try{sessionStorage.setItem(key+'-save',JSON.stringify({stamp:epoch+round,pos:api.save()}))}catch{}
  if(now()-lastHost>9500)api.info((status||'正在等候老師')+' · '+code)
@@ -132,15 +146,4 @@ export async function enter(code){
  },800)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pulse()})
  }
-}
-async function award(m,id){
- const {showcase}=await import('./pets.js')
- const el=document.createElement('div');el.className='results'
- el.innerHTML='<h2></h2><canvas style="position:relative;width:100%;height:43vh"></canvas><div class="score"></div><p></p>'
- el.querySelector('h2').textContent=m.phase==='end'?'星嶼頒獎禮':'下一站 · '+modes[m.next].title
- el.querySelector('p').textContent=m.phase==='end'?'等待老師再開一局':'下一輪自動開始'
- document.body.append(el)
- const clean=showcase(el.querySelector('canvas'),m.players.slice(0,3),true)
- m.players.forEach((p,i)=>{let row=document.createElement('div');row.textContent=(i+1)+'　'+p.name+'　'+p.total+' 分　首次答對 '+p.passed+'/'+p.attempts+(p.out?' · 練習組':'');row.style='padding:.3em;touch-action:pan-y;'+(p.id===id?'color:#fff07a':'');el.querySelector('.score').append(row)})
- return ()=>{clean();el.remove()}
 }

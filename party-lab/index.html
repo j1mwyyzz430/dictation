@@ -7,8 +7,19 @@
 #pack .got{background:#007452;color:white}#pack .next{color:#342362;background:#ffe355}
 #guide{font-size:1.12em}#tip{pointer-events:none}#hud:has(#pack:not([hidden])) #topleft{font-size:.78em}
 @media(max-aspect-ratio:3/2){#tools,#topleft,#pack{font-size:.78em}}
+
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags span{position:absolute;transform:translate(-50%,-100%);background:#272051;border:2px solid white;padding:2px 8px;color:white;white-space:nowrap;box-shadow:0 2px 0 #16134e;border-radius:20px;font-size:clamp(12px,1.85vmin,18px);max-width:9em;text-overflow:ellipsis;overflow:hidden}
+#tags .mine{background:#ffdf48;color:#241448}
+#lesson{display:none}
+.teaching #lesson{position:absolute;left:0;top:0;height:100%;width:34%;display:flex;flex-direction:column;justify-content:center;text-align:left;padding:3vw;background:radial-gradient(circle at 0 0,#8458ff,transparent 70%),linear-gradient(150deg,#4246c3,#181456);border-right:6px solid #fff;color:white;font-size:2.8vmin;line-height:1.45}
+#lesson small{color:#6ffff2;letter-spacing:.08em}#lesson h2{font-size:4.8vmin;margin:.4em 0;color:#ffe764;text-shadow:0 4px #3d237f}
+#lesson p{display:flex;gap:.6em;margin:.65em 0}#lesson b{flex:none;background:#ff468c;border-radius:50%;height:1.55em;width:1.55em;text-align:center}
+#lesson strong{font-size:2vmin;margin-top:2em}#lesson i{height:.48em;border-radius:1em;background:#69f9ce;margin-top:1em;transform-origin:left}
+.teaching #game{width:66%;left:34%}.teaching #hud>*:not(#lesson){display:none!important}
+.countdown #tip{font-size:15vmin;top:34%;color:#ffdf48;-webkit-text-stroke:3px white;text-shadow:0 8px 0 #44208d}
 </style></head><body><canvas id="game"></canvas><div id="loading">正在佈置賽場…</div>
-<div id="hud" hidden><div id="topleft">彈彈糖空港</div><div id="tools"><button id="angle">回正</button><button id="reset">大堂</button><button id="fs">⛶</button></div><div id="pack" hidden></div><div id="guide" style="position:absolute;top:13%;left:50%;transform:translateX(-50%);background:#201445d6;border-radius:2em;padding:.4em 1em;width:max-content;max-width:94vw"></div><div id="tip"></div><div id="result"></div>
+<div id="hud" hidden><div id="lesson"></div><div id="tags"></div><div id="topleft">彈彈糖空港</div><div id="tools"><button id="angle">回正</button><button id="reset">大堂</button><button id="fs">⛶</button></div><div id="pack" hidden></div><div id="guide" style="position:absolute;top:13%;left:50%;transform:translateX(-50%);background:#201445d6;border-radius:2em;padding:.4em 1em;width:max-content;max-width:94vw"></div><div id="tip"></div><div id="result"></div>
 <div id="bar"><button id="play">出發 ▶</button><div id="help">左手移動 · 右手跳躍／飛撲 · 拖動畫面轉向</div></div>
 <div id="pad" hidden><div id="stick"><div id="knob"></div></div><button class="act" id="jump"><b>↑</b>跳躍</button><button class="act" id="dive"><b>➤</b>飛撲</button></div></div><div id="turn">請把裝置橫放，準備出發！</div>
 <script>
@@ -28,4 +39,4 @@
  },opts)
 })()
 </script>
-<script type="module" src="./boot.js?v=8"></script></body></html>
+<script type="module" src="./boot.js?v=10"></script></body></html>

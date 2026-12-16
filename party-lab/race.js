@@ -1,6 +1,6 @@
 import {impulse,lift,carry,conveyor,pendulum} from './obstacles.js'
 import {zones,center,level,index,gates,hurdles,swings,bridges,trampolines,shuttle,angle,orb,finish} from './racePlan.js'
-import {build} from './raceArt.js'
+import {build} from './raceArt.js?v=10'
 const {abs,hypot,cos,sin,min,max}=Math
 export function create({scene,qs,notify=()=>{}}){
  function spawn(p,i,count){Object.assign(p,{x:((i%6)-(min(count,6)-1)/2)*2,z:-Math.floor(i/6)*1.8,y:0,errors:0,cp:0,lock:0})}

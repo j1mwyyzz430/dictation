@@ -1,4 +1,4 @@
-import {modes} from './modes.js?v=8'
+import {modes} from './modes.js?v=10'
 import qr from './qr.js'
 export function host(code,link,actions){
 document.querySelector('#cloudHost')?.remove()
@@ -32,9 +32,9 @@ input{width:100%;font:inherit;user-select:text;-webkit-user-select:text}
 </style>
 <main><header>☁ 星嶼中文派對 · 教師台<span id=status></span><button id=end>結束房間</button></header>
 <section><article>掃碼加入 · 房間號碼<strong id=code></strong><div id=qr></div><button id=copy>複製加入連結</button><input hidden readonly></article>
-<aside><div class=row><label>首關<select id=map>${Object.entries(modes).map(([id,m])=>'<option value="'+id+'">'+m.title+'</option>').join('')}</select></label><label>題庫<select id=grade><option value=6>六年級</option><option value=4>四年級</option></select></label><label>賽制<select id=format><option value=all>積分三關</option><option value=full>全部八關</option><option value=single>指定單關</option><option value=random>隨機三關</option><option value=cup>晉級賽</option></select></label></div>
+<aside><div class=row><label>首關<select id=map>${Object.entries(modes).map(([id,m])=>'<option value="'+id+'">'+m.title+'</option>').join('')}</select></label><label>題庫<select id=grade><option value=6>六年級</option><option value=4>四年級</option></select></label><label>賽制<select id=format><option value=all>積分三關</option><option value=full>全部十關</option><option value=single>指定單關</option><option value=random>隨機三關</option><option value=cup>晉級賽</option></select></label></div>
 <div class=caption><b id=count></b><span id=phase></span></div>
-<small>名次 · 暱稱　／　首次正確數 ÷ 題數　／　狀態</small><div id=list></div><small id=stats></small><footer><button id=warm>返回熱身</button><button id=start>開始比賽</button></footer></aside></section></main>`
+<small>名次 · 暱稱　／　成功次數 ÷ 嘗試數　／　狀態</small><div id=list></div><small id=stats></small><footer><button id=warm>返回熱身</button><button id=start>開始比賽</button></footer></aside></section></main>`
 const q=id=>root.getElementById(id)
 for(let select of root.querySelectorAll('select')){
 let span=document.createElement('span'),title=document.createElement('span');span.className='pick';select.before(span);span.append(title,select);select.onchange=()=>title.textContent=select.selectedOptions[0].textContent;select.onchange()
@@ -65,7 +65,7 @@ first+=f;total+=n
 html+='<div class=line><small>'+(i+1)+'</small><b>'+safe+' · '+pts+'分</b><small>'+(n?f+' / '+n+' · '+Math.round(100*f/n)+'%':'—')+'</small><em>'+(!online?'離線':out?'練習組':done?Number(done).toFixed(1)+' 秒':phase==='warm'?'熱身中':phase==='end'?'未完成':phase==='run'?'競賽中':ready?'已就緒':'載入中')+'</em>'+(phase==='warm'?'<button style="padding:.18em .45em" data-remove="'+i+'">移除</button>':'')+'</div>'
 })
 if(previous!==html||!html){q('list').innerHTML=html||'<div id=empty>等待學生掃碼加入</div>';previous=html}
-q('stats').textContent=total?'全班首次正確率 '+Math.round(100*first/total)+'%　共 '+total+' 題':'學生可先熱身，老師可調整題庫和賽制。'
+q('stats').textContent=total?'全班成功率 '+Math.round(100*first/total)+'%　共 '+total+' 題':'學生可先熱身，老師可調整題庫和賽制。'
 }
 update();return update
 }

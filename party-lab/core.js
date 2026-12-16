@@ -28,7 +28,16 @@ export function step(game,p,m,t,h=1/90){
 export function contact(p,b,dt){
  if(p.done||b.done||Math.abs(p.y-b.y)>1.18)return
  let x=p.x-b.x,z=p.z-b.z,d=Math.hypot(x,z)
- if(d>1||!d)return
- let k=Math.min(.05,(1-d)*dt*12)/d;p.x+=x*k;p.z+=z*k
- if(b.fly&&!p.guard&&d<.86){p.guard=1.1;p.hurt=.22;p.vx=x/d*7;p.vz=z/d*7;p.vy=4.2;p.air=true}
+ if(d>1.44)return
+ if(d<.001){x=p.i>b.i?1:-1;z=0;d=1}
+ x/=d;z/=d
+ const speed=b.vx*x+b.vz*z,closing=speed-p.vx*x-p.vz*z
+ if(d<1.13){
+ const shove=Math.min(.085,dt*((1.13-d)*13+Math.max(0,speed)*.36))
+ p.x+=x*shove;p.z+=z*shove
+ }
+ if(!p.guard&&speed>3&&closing>2&&(b.fly||d<1.08&&speed>6)){
+ const force=b.fly?11:5
+ p.guard=1.15;p.hurt=b.fly?.25:.13;p.fly=0;p.vx=x*force;p.vz=z*force;p.vy=b.fly?5:2;p.air=true
+ }
 }

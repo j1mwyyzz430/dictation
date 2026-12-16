@@ -61,8 +61,8 @@ function geometry(scene){
  const ctx=sky.getContext('2d'),g=ctx.createLinearGradient(0,0,0,256)
  g.addColorStop(0,'#2387cf');g.addColorStop(.34,'#ffce92');g.addColorStop(1,'#ffecd8');ctx.fillStyle=g;ctx.fillRect(0,0,4,256)
  const tex=new T.CanvasTexture(sky);tex.colorSpace=T.SRGBColorSpace;scene.background=tex;scene.fog=new T.Fog(0xffdbad,33,108)
- let sun=new T.DirectionalLight(0xffeed1,2.5);sun.position.set(-13,19,6)
- scene.add(sun,new T.HemisphereLight(0xfff1dc,0x94bde8,1.91))
+ let sun=new T.DirectionalLight(0xfff5eb,2.1);sun.position.set(-13,19,6)
+ scene.add(sun,new T.HemisphereLight(0xfff1dc,0x94bde8,1.74))
  const {box:tile,disk,bake,put,soft,dome}=port(scene)
  disk(0x2196bc,0,-8,0,90,1)
  for(let j=0;j<140;j++){let a=j*2.4,r=31+j%16;tile(0x8ce0e7,r*cos(a),-7.45,r*sin(a),1.7,.02,.14)}
@@ -72,6 +72,11 @@ function geometry(scene){
  put(soft,i%2?red:white,27.79*sin(a),-.3,27.79*cos(a),2.76,.66,.69,0,-a)
  if(i%4===0){disk(ink,28*sin(a),.8,28*cos(a),.18,2);put(dome,gold,28*sin(a),1.85,28*cos(a),.38,.38,.38)}
  }
+ // Postal route marks surround the collection ring.
+ for(let j=0;j<120;j++){
+ let a=j*PI/60
+ tile(j%2?red:ink,27*sin(a),.018,27*cos(a),.8,.032,.38,0,-a+.31)
+ }
  const drum=new T.CylinderGeometry(1,1,1,72)
  put(drum,ink,0,-3,0,28,5.8,28)
  put(drum,0xffdfa1,0,-.16,0,27.9,.32,27.9)
@@ -79,10 +84,32 @@ function geometry(scene){
  for(let i=0;i<6;i++){
  const {x,z,h,c}=ports[i],a=i*PI/3
  put(new T.CylinderGeometry(4,9,h,40),c,x,h/2,z,1,1,1)
+ // Inset station top and twenty stamp perforations.
+ disk(ink,x,h+.004,z,3.75,.025)
+ disk(c,x,h+.025,z,3.55,.03)
+ for(let n=0;n<20;n++){
+ let b=n*PI/10
+ disk(white,x+3.23*sin(b),h+.046,z+3.23*cos(b),.1,.028)
+ }
+ for(let j of [-1,1]){
+ let b=a+j*.32,X=26.66*sin(b),Z=26.66*cos(b)
+ disk(ink,X,1.7,Z,.1,4.4)
+ disk(c,X,.36,Z,.44,.8)
+ disk(white,X,.76,Z,.43,.19)
+ put(dome,gold,X,4.05,Z,.26,.26,.26)
+ put(soft,c,X+cos(b)*.72,3.13,Z-sin(b)*.72,1.55,1.28,.16,0,-b)
+ tile(white,X+cos(b)*.72,3.13,Z-sin(b)*.72,1.58,.23,.2,0,-b)
+ }
  hoop(white,x,h+.01,z,3.92)
  for(let j=0;j<5;j++)hoop(j%2?gold:white,x,h*(j+.1)/5,z,8.85-j)
- for(let j=4;j<9;j++)put(soft,c,j*sin(a),.025,j*cos(a),.44,.04,.7,0,-a)
+ for(let j=5;j<9;j++)put(soft,c,j*sin(a),.025,j*cos(a),.44,.04,.7,0,-a)
  disk(ink,x,h+.037,z,2.12,.08);disk(white,x,h+.09,z,1.9,.04)
+ }
+ // Air-mail landing seal, contrasting edge and six directional stamp arrows
+ disk(ink,0,.014,0,3.88,.065)
+ disk(white,0,.046,0,3.69,.028)
+ for(let i=0;i<36;i++){
+ let a=i*PI/18;tile(i%2?teal:red,3.53*sin(a),.078,3.53*cos(a),.35,.03,.35,0,-a+.34)
  }
  disk(red,0,.04,0,3.3,.09);hoop(white,0,.1,0,3)
  tile(white,0,.11,0,3.6,.02,2.3)
@@ -90,29 +117,35 @@ function geometry(scene){
  // Four jet vents cut diagonally across the long routes
  for(let i=0;i<6;i++){
  let a=(i+.5)*PI/3,x=10*sin(a),z=10*cos(a)
+ disk(ink,x,.026,z,1.7,.05)
+ disk(gold,x,.058,z,1.59,.044)
  disk(teal,x,.065,z,1.5,.12);hoop(white,x,.15,z,1.45)
  for(let j=0;j<6;j++){let b=j*PI/3;put(soft,white,x+.69*sin(b),.16,z+.69*cos(b),.47,.07,.86,0,-b+.45)}
  }
  bake()
  function sign(x,y,z,wide){
- const c=document.createElement('canvas');c.width=c.height=256
+ const c=document.createElement('canvas');c.width=c.height=384
  let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  let s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
  s.position.set(x,y,-z);s.scale.set(wide,wide,1);scene.add(s)
  let prev=null
  return (label,active,player)=>{
  const key=label+active
- s.visible=hypot(player.x-x,player.z-z)>3.7
+ const separation=hypot(player.x-x,player.z-z)
+ s.visible=separation>3.7
+ s.position.y=y-1.9*max(0,min(1,(11-separation)/4))
  if(key===prev)return;prev=key
- let q=c.getContext('2d');q.clearRect(0,0,256,256)
- for(let [r,color]of [[119,'#432743'],[111,active?'#ffce22':'#faf6ea'],[94,active?'#fff6a3':'#e2faff']]){
+ let q=c.getContext('2d');q.setTransform(1.5,0,0,1.5,0,0);q.clearRect(0,0,256,256)
+ const office=label==='郵局'
+ for(let [r,color]of [[124,'#271c50'],[116,office?'#ff3154':active?'#ffc612':'#fffaf0'],[100,office?'#c71942':active?'#ffffbb':'#e2faff']]){
  q.fillStyle=color;q.beginPath();q.arc(128,128,r,0,7);q.fill()}
- q.fillStyle='#282554';q.font='900 '+(label.length>1?81:150)+'px sans-serif';q.textAlign='center';q.textBaseline='middle'
+ for(let j=0;j<12;j++){let a=j*PI/6;q.fillStyle=office?'#ffdd7e':'#674384';q.beginPath();q.arc(128+108*sin(a),128+108*cos(a),3.3,0,7);q.fill()}
+ q.fillStyle=office?'#ffffff':'#151347';q.font='bold '+(label.length>1?86:151)+'px "PingFang HK","Noto Sans CJK HK",sans-serif';q.textAlign='center';q.textBaseline='alphabetic'
  const m=q.measureText(label);q.fillText(label,128,128+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,194)
  map.needsUpdate=true
  }
  }
- const stamps=ports.map(q=>sign(q.x,q.h+3,q.z,4.4)),office=sign(0,3,0,4.3)
+ const stamps=ports.map(q=>sign(q.x,q.h+3,q.z,4.6)),office=sign(0,3,0,4.6)
  let pointer=new T.Group;scene.add(pointer)
  const head=new T.Mesh(new T.ConeGeometry(.75,1.54,4),new T.MeshStandardMaterial({color:0xff2574}))
  head.rotation.x=-Math.PI/2;pointer.add(head)
@@ -123,7 +156,7 @@ function geometry(scene){
  return (p,t,list,goal)=>{
  stamps.forEach((draw,i)=>draw(list[i],ports[i]===goal,p))
  office('郵局',goal===box,p)
- let a=Math.atan2(goal.x-p.x,goal.z-p.z);pointer.visible=true
+ let a=Math.atan2(goal.x-p.x,goal.z-p.z);pointer.visible=dist(goal,p)>4.9
  pointer.position.set(p.x+sin(a)*2.1,p.y+2.15+.1*sin(t*5),-p.z-cos(a)*2.1);pointer.rotation.y=-a
  for(let j=0;j<18;j++){
  let u=(j/3+t*.73)%1,b=(Math.floor(j/3)+.5)*PI/3

@@ -5,7 +5,7 @@ const {sin,cos,PI,abs}=Math
 const white=0xfffaf3,navy=0x372265,pink=0xf92e73,yellow=0xffd423,mint=0x11e5a5
 export function build(scene,qs){
  let geo=new Map(),batch=new Map(),o=new T.Object3D(),sectors=[],animated=[]
- const mat=new T.MeshStandardMaterial({roughness:.53}),ball=new T.SphereGeometry(1,14,10),cyl=new T.CylinderGeometry(1,1,1,16),unit=new T.BoxGeometry()
+ const mat=new T.MeshStandardMaterial({roughness:.68}),ball=new T.SphereGeometry(1,14,10),cyl=new T.CylinderGeometry(1,1,1,16),unit=new T.BoxGeometry()
  function group(x,y,z,parent){let obj=new T.Group();obj.position.set(x,y,-z);parent.add(obj);return obj}
  function draw(p,g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
  if(!batch.has(p))batch.set(p,new Map())
@@ -19,10 +19,10 @@ export function build(scene,qs){
  }
  function label(p,text,x,y,z,w,h,color='#251655'){
  let c=document.createElement('canvas');c.width=512;c.height=216;let q=c.getContext('2d')
- q.font='900 '+Math.min(162,455/text.length)+'px system-ui,sans-serif';q.textAlign='center';q.fillStyle=color
+ q.font='bold '+Math.min(179,484/text.length)+'px "PingFang HK","Noto Sans CJK HK",sans-serif';q.textAlign='center';q.fillStyle=color
  let m=q.measureText(text);q.fillText(text,256,108+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,490)
- let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
- let a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true}));a.position.set(x,y,-z);p.add(a)
+ let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter
+ let a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));a.position.set(x,y,-z);p.add(a)
  }
  for(let k=0;k<7;k++){
  let root=group(0,0,0,scene),base=k*112,[name,hint,col,side]=zones[k];sectors.push(root)
@@ -32,11 +32,24 @@ export function build(scene,qs){
  let split=k===3&&a>348&&a<410
  for(let dx of split?[-5.5,5.5]:[0]){
  let W=split?7:18,X=x+dx
- box(root,side,X,y-.91,a,W,1.48,2.15,0,slope)
+ // Shear each strip to both centreline samples so each seam meets its neighbour.
+ function ribbon(c,offset,H,w,h){
+ let dz=(center(z+2)-center(z))/2,dy=(level(z+2)-level(z))/2
+ let g=batch.get(root)
+ if(!g)batch.set(root,g=new Map())
+ if(!g.has(unit))g.set(unit,[])
+ g.get(unit).push([new T.Matrix4().set(w,0,-2*dz,(center(z)+center(z+2))/2+dx+offset,0,h,-2*dy,(level(z)+level(z+2))/2+H,0,0,2,-a,0,0,0,1),new T.Color(c)])
+ }
+ ribbon(side,0,-.91,W,1.48)
  let bright=(a+101)%4===0
- box(root,bright?col:new T.Color(col).multiplyScalar(.92).getHex(),X,y-.11,a,W,.22,2.08,0,slope)
+ ribbon(bright?col:new T.Color(col).multiplyScalar(.945).getHex(),0,-.11,W,.22)
  for(let s of [-1,1]){
- box(root,bright?white:yellow,X+s*(W/2-.36),y+.025,a,.68,.065,2.03,0,slope)
+ ribbon(bright?white:yellow,s*(W/2-.36),.025,.68,.065)
+ ribbon(side,s*(W/2-.8),.014,.19,.028)
+ ribbon(white,s*(W/2-1.2),.012,.07,.024)
+ if(bright)ribbon(white,s*(W/2-1.5),.018,.19,.033)
+ if(!split&&a%8===3&&k!==2&&abs(a-gates[k])>6)
+ box(root,white,X+s*2.95,y+.024,a,.115,.03,1.2,0,slope,Math.atan((center(z)-center(z+2))/2))
  if((a+7)%8===0){box(root,side,X+s*(W/2-.05),y+.22,a,.52,1.55,.62,.17);draw(root,ball,white,X+s*(W/2-.05),y+1.12,a,.32,.32,.32)}
  }
  if((k===2&&a>232&&a<298)||dx>0){
@@ -47,6 +60,16 @@ export function build(scene,qs){
  if(trampolines.some(b=>a>b-1&&a<b+3)){
  box(root,yellow,x,y+.08,a,16,.12,2.06,0,slope)
  for(let n=-6;n<=6;n+=3)for(let s of [-1,1])box(root,navy,x+n+s*.48,y+.18,a,1.2,.08,.28,0,slope,-s*.5)
+ }
+ if(a%16===7&&a<780){
+ for(let s of [-1,1]){
+ const X=x+s*10.45
+ draw(root,cyl,navy,X,y+1.4,a,.09,5,.09)
+ draw(root,ball,yellow,X,y+4.05,a,.22,.22,.22)
+ for(let j=0;j<4;j++)box(root,j===1?white:side,X+s*(j+.5)*.42,y+3.32,a+.1*sin(j),.46,1.1-j*.13,.13,0,0,0,s*.11)
+ draw(root,cyl,white,X,y+.28,a,.33,1.28,.33)
+ draw(root,cyl,side,X,y+.58,a,.35,.28,.35)
+ }
  }
  if((a+7)%16===0){
  for(let s of [-1,1]){
@@ -61,7 +84,13 @@ export function build(scene,qs){
  }else{
  draw(root,ball,side,X,Y+11,a,3.4,4.2,3.4)
  draw(root,cyl,yellow,X,Y+11,a,3.44,.44,3.44)
- draw(root,cyl,white,X,Y+10,a,3.33,.42,3.33)
+ for(let d of [-1,1]){
+ draw(root,ball,navy,X+d*.92,Y+12.15,a-3,.23,.43,.22)
+ draw(root,ball,pink,X+d*1.54,Y+11.74,a-2.99,.43,.21,.2)
+ draw(root,cyl,navy,X+d*.88,Y+7.5,a,.085,1.85,.085)
+ }
+ box(root,yellow,X,Y+6.88,a,2.26,.3,2.24)
+ draw(root,cyl,white,X,Y+10,a,3.45,.42,3.45)
  box(root,pink,X,Y+6.3,a,2,1.5,2,.32)
  }
  }
@@ -71,7 +100,14 @@ export function build(scene,qs){
  for(let i=0;i<3;i++){
  let X=x+(i-1)*6,c=[0x7039de,pink,0x068bcf][i]
  box(root,c,X,y+4.65,z,5.98,2.86,.76,.31);box(root,white,X,y+4.65,z-.37,5.6,2.44,.16,.08)
- label(root,qs[k].options[i],X,y+4.65,z-.47,5.4,2.36)
+ label(root,qs[k].options[i],X,y+4.65,z-.5,5.48,2.42)
+ box(root,navy,X,y+4.54,z+.13,5.99,2.99,.81,.33)
+ for(let j=-2;j<=2;j++)draw(root,ball,yellow,X+j*.97,y+6.15,z-.15,.15,.15,.15)
+ for(let d of [-1,1]){
+ box(root,navy,X+d*2.79,y+.42,z,.57,.76,1.06,.18)
+ box(root,yellow,X+d*2.79,y+.78,z,.6,.16,1.1)
+ for(let u=0;u<2;u++)box(root,white,X+d*.62,y+.117,z-2.4-u*1.2,1.62,.055,.31,0,0,-d*.47)
+ }
  for(let s of [-1,1]){box(root,c,X+s*2.8,y+1.65,z,.37,3.4,.8,.16);box(root,white,X+s*2.8,y+1.65,z-.4,.18,1.3,.05)}
  box(root,c,X,y+.05,z,5.65,.09,1.7)
  }
@@ -85,6 +121,11 @@ export function build(scene,qs){
  for(let z of hurdles){
  let p=sectors[index(z)],x=center(z),y=level(z)
  box(p,pink,x,y+.41,z,18,.81,.72,.18)
+ box(p,navy,x,y+.017,z,17.9,.035,1.05)
+ for(let d of [-1,1]){
+ draw(p,ball,yellow,x+d*8.52,y+.57,z,.55,.55,.55)
+ draw(p,ball,pink,x+d*8.52,y+.57,z-.43,.3,.3,.24)
+ }
  for(let i=-8;i<=8;i+=2)box(p,white,x+i,y+.42,z,.74,.84,.74,.17)
  }
  for(let z of swings){
@@ -113,7 +154,11 @@ export function build(scene,qs){
  let a=new T.InstancedMesh(g,mat,items.length)
  items.forEach(([m,c],i)=>{a.setMatrixAt(i,m);a.setColorAt(i,c)});parent.add(a)
  }
- scene.background=new T.Color(0x73dbff);scene.fog=new T.Fog(0xb0eaff,27,94)
+ let sky=document.createElement('canvas');sky.width=4;sky.height=512
+ let ctx=sky.getContext('2d'),g=ctx.createLinearGradient(0,0,0,512)
+ g.addColorStop(0,'#46a5ff');g.addColorStop(.35,'#acebff');g.addColorStop(.82,'#ffe6ef');g.addColorStop(1,'#ffcaa2');ctx.fillStyle=g;ctx.fillRect(0,0,4,512)
+ scene.background=new T.CanvasTexture(sky);scene.background.colorSpace=T.SRGBColorSpace
+ scene.fog=new T.Fog(0xb7efff,27,94)
  scene.add(new T.HemisphereLight(0xfffcff,0xb3b7ff,1.86))
  let sun=new T.DirectionalLight(0xfff4d9,2.1);sun.position.set(-8,15,6);scene.add(sun)
  return (p,t)=>{sectors.forEach((a,i)=>a.visible=abs(i*112+56-p.z)<168);animated.forEach(f=>f(t))}

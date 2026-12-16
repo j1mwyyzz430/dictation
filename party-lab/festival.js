@@ -1,10 +1,11 @@
 import * as T from './three.module.js'
 import {RoundedBoxGeometry} from './RoundedBoxGeometry.js'
-import {stage} from './stage.js?v=8'
+import {stage} from './stage.js?v=10'
 const {sin,cos,abs,hypot,min,max,floor}=Math
 const lane=i=>(i-1)*6
 const steer=(x,z)=>({x:abs(x)<.18?0:max(-1,min(1,x)),z:abs(z)<.18?0:max(-1,min(1,z))})
-export function create({scene,qs,mode,speak=()=>{},notify=()=>{}}){
+export function create({shared=false,scene,qs,mode,speak=()=>{},notify=()=>{}}){
+ let ball
  const art=scene&&stage(scene,mode)
  const rounds=8,period={rain:7,goal:11,paint:10,beat:6,river:11}[mode]
  const index=t=>min(rounds-1,floor(t/period))
@@ -20,7 +21,7 @@ export function create({scene,qs,mode,speak=()=>{},notify=()=>{}}){
  const startZ={river:-6,goal:-5,paint:-6,rain:-2,beat:0}[mode]
  function reset(p,k){
  Object.assign(p,{returning:false,turn:k,mask:0,miss:false,bx:0,bz:-1,sx:0,sz:0,lock:0})
- if(mode==='river'||mode==='goal'||mode==='paint')Object.assign(p,{x:(p.i%5-2)*.6,z:startZ,vx:0,vz:0,y:0,vy:0,air:false,hurt:0,fly:0})
+ if(mode==='river'||mode==='goal'||mode==='paint')Object.assign(p,{x:shared?p.slotX:(p.i%5-2)*.6,z:startZ,vx:0,vz:0,y:0,vy:0,air:false,hurt:0,fly:0})
  }
  function spawn(p,i,count){p.slotX=(i%6-(min(6,count)-1)/2)*2;p.x=(i%6-(min(6,count)-1)/2)*1.65;p.z=startZ;p.returning=false;p.turn=-1;p.mask=0;p.bx=0;p.bz=-1;p.sx=p.sz=0;p.lock=0;p.miss=false}
  const drop=(i,u,k)=>lane(i)+1.8*sin(u*1.2+k)
@@ -29,7 +30,11 @@ export function create({scene,qs,mode,speak=()=>{},notify=()=>{}}){
  function step(p,t,h,prev,m){
  let k=index(t),u=t-k*period,q=rows[k]
  if(p.turn!==k){reset(p,k);speak(q.word)}
- if(mode==="beat"){p.x=p.slotX;p.vx=0}
+ if(shared){
+ p.x=max(-9,min(9,p.x));p.z=max(-7,min(6,p.z))
+ if(ball&&ball.k===k){p.bx+=(ball.x-p.bx)*min(1,h*23);p.bz+=(ball.z-p.bz)*min(1,h*23);p.score=ball.scores[p.i]||0;p.first=p.score/125}
+ p.n=k;p.progress=t/88;if(t>=88){p.done=88;p.n=8}return
+ }
  p.x=max(-9,min(9,p.x));p.z=max(-7,min(7,p.z))
  const done=hit=>{
  p.n=k+1
@@ -84,6 +89,7 @@ export function create({scene,qs,mode,speak=()=>{},notify=()=>{}}){
  if(mode==='rain')return lead+'左右移動接正字　'+Math.ceil(5-u)
  if(mode==='beat')return lead+'正字站穩，錯字跳起　'+(u>=3.9?'現在！':Math.ceil(4.5-u))
  if(mode==='paint')return lead+'踩亮三個「'+q.word+'」　'+q.tiles.filter((i,j)=>p.mask&(1<<(3*j+i))).length+'/3　'+Math.ceil(9.2-u)+' 秒'
+ if(shared)return lead+(ball?.msg||'一起搶球')+' · 射正字門 '+Math.ceil(11-u)+'秒'
  if(mode==='goal')return lead+'從球後推入正字球門　'+Math.ceil(10.2-u)+' 秒'
  return lead+'避開小船，跑向「'+q.word.slice(0,q.pos)+'（ ）'+q.word.slice(q.pos+1)+'」缺的字　'+Math.ceil(10.2-u)+' 秒'
  }
@@ -100,5 +106,5 @@ export function create({scene,qs,mode,speak=()=>{},notify=()=>{}}){
  for(let j=2;j>=0;j--){let i=q.tiles[j];if(!(p.mask&1<<(3*j+i))){let [a,b]=tile(i,j);let via=b-2;return steer(a-p.x,(abs(p.x-a)>.65?via:b)-p.z)}}
  return {x:0,z:0}
  }
- return {noContact:mode==='beat'||mode==='goal'||mode==='rain',spawn,step,ground:()=>0,hud,pilot,camera:()=>({fixed:true}),update(p,t){let k=index(t);art?.(rows[k],p,t-k*period,t,k,drop,traffic)}}
+ return {receive(v){if(!ball||v.seq>ball.seq)ball=v},spawn,step,ground:()=>0,hud,pilot,camera:()=>({fixed:true}),update(p,t){let k=index(t);art?.(rows[k],p,t-k*period,t,k,drop,traffic)}}
 }
